@@ -66,7 +66,7 @@ async def rename_start(client, message):
         if rkn_file.file_size > 2000 * 1024 * 1024:
              return await message.reply_text("Sᴏʀʀy Bʀᴏ Tʜɪꜱ Bᴏᴛ Iꜱ Dᴏᴇꜱɴ'ᴛ Sᴜᴩᴩᴏʀᴛ Uᴩʟᴏᴀᴅɪɴɢ Fɪʟᴇꜱ Bɪɢɢᴇʀ Tʜᴀɴ 2Gʙ+")
    
-    filename = rkn_file.file_name
+    filename = rkn_file.file_name or "file"
     if not "." in filename:
         if "." in filename:
             extn = filename.rsplit('.', 1)[-1]
@@ -79,16 +79,44 @@ async def rename_start(client, message):
     dcid = FileId.decode(rkn_file.file_id).dc_id
     extension_type = mime_type.split('/')[0]
     
-    button = [[InlineKeyboardButton("📁 Dᴏᴄᴜᴍᴇɴᴛ",callback_data = "upload#document")]]
-    if message.media in [MessageMediaType.VIDEO, MessageMediaType.DOCUMENT]:
-        button.append([InlineKeyboardButton("🎥 Vɪᴅᴇᴏ", callback_data = "upload#video")])
-    elif message.media == MessageMediaType.AUDIO:
-        button.append([InlineKeyboardButton("🎵 Aᴜᴅɪᴏ", callback_data = "upload#audio")])
-    await message.reply(
-            text=f"**Sᴇʟᴇᴄᴛ Tʜᴇ Oᴜᴛᴩᴜᴛ Fɪʟᴇ Tyᴩᴇ**\n\n**__ᴍᴇᴅɪᴀ ɪɴꜰᴏ:\n\n◈ ᴏʟᴅ ꜰɪʟᴇ ɴᴀᴍᴇ: `{filename}`\n\n◈ ᴇxᴛᴇɴꜱɪᴏɴ: `{extension_type.upper()}`\n◈ ꜰɪʟᴇ ꜱɪᴢᴇ: `{filesize}`\n◈ ᴍɪᴍᴇ ᴛʏᴇᴩ: `{mime_type}`\n◈ ᴅᴄ ɪᴅ: `{dcid}`....__**",        
-            reply_to_message_id=message.id,
-            reply_markup=InlineKeyboardMarkup(button)
-        )
+    await message.reply_text(
+        text=f"**Send the new file name**\n\n**Old name:** `{filename}`\n**Size:** `{filesize}`",
+        reply_to_message_id=message.id,
+        reply_markup=ForceReply(True)
+    )
+
+
+@Client.on_message(filters.private & filters.reply & filters.text & ~filters.regex(r"^/"))
+async def rename_name(client, message):
+    prompt = message.reply_to_message
+    if not prompt or not isinstance(prompt.reply_markup, ForceReply):
+        return message.continue_propagation()
+
+    # fetch again so the original file message is attached to the prompt
+    prompt = await client.get_messages(message.chat.id, prompt.id)
+    file = prompt.reply_to_message
+    if not file or file.media not in [MessageMediaType.VIDEO, MessageMediaType.DOCUMENT, MessageMediaType.AUDIO]:
+        return message.continue_propagation()
+
+    new_name = message.text.strip().replace("/", "-")
+    old_name = getattr(file, file.media.value).file_name or ""
+    old_ext = os.path.splitext(old_name)[1] or ".mkv"
+    if not new_name.lower().endswith((old_ext.lower(), ".mkv", ".mp4", ".avi", ".mp3", ".zip", ".rar", ".pdf", ".apk")):
+        new_name += old_ext
+
+    button = [[InlineKeyboardButton("📁 Dᴏᴄᴜᴍᴇɴᴛ", callback_data="upload#document")]]
+    if file.media == MessageMediaType.AUDIO:
+        button.append([InlineKeyboardButton("🎵 Aᴜᴅɪᴏ", callback_data="upload#audio")])
+    else:
+        button.append([InlineKeyboardButton("🎥 Vɪᴅᴇᴏ", callback_data="upload#video")])
+
+    await message.reply_text(
+        text=f"**Select the output file type**\n\n**File name:** `{new_name}`",
+        reply_to_message_id=file.id,
+        reply_markup=InlineKeyboardMarkup(button)
+    )
+    await prompt.delete()
+
 
 async def upload_files(bot, sender_id, upload_type, file_path, ph_path, caption, duration, rkn_processing):
     """
@@ -146,31 +174,17 @@ async def upload_files(bot, sender_id, upload_type, file_path, ph_path, caption,
 renamer = EnhancedAutoRenamer()
 
 async def upload_doc(bot, update):
+    new_filename = update.message.text.split("File name:", 1)[1].strip()
     rkn_processing = await update.message.edit("`Processing...`")
         
-    user_id = int(update.message.chat.id) 
-    new_name = update.message.text
+    user_id = int(update.message.chat.id)
 
-    # msg file location 
+    # msg file location
     file = update.message.reply_to_message
     media = getattr(file, file.media.value)
 
-    
-    # Extract information
-    info = renamer.extract_all_info(media.file_name)
-
     user_data = await digital_botz.get_user_data(user_id)
-    format_template = user_data.get('format_template', None)
-    
-    # Apply user's format template
-    new_name = renamer.apply_format_template(info, format_template)
-    
-    # Add extension if not present
-    if not new_name.endswith(f".{info['extension']}"):
-        new_name += f".{info['extension']}"
-        
-    new_filename = new_name
-        
+
     # File paths for download
     file_path = f"Renames/{new_filename}"
     
