@@ -30,12 +30,12 @@ __name__ = "Digital-Auto-Rename-Bot"
 __version__ = "0.0.1"
 __license__ = " Apache License, Version 2.0"
 __copyright__ = "Copyright (C) 2025-present Digital Botz <https://github.com/DigitalBotz>"
-__programer__ = "<a href=https://github.com/DigitalBotz/Digital-Auto-Rename-Bot>Digital-Auto-Rename-Bot</a>"
+__programer__ = "<a href=https://github.com/>Digital-Auto-Rename-Bot</a>"
 __library__ = "<a href=https://github.com/pyrogram>Pyʀᴏɢʀᴀᴍ</a>"
 __language__ = "<a href=https://www.python.org/>Pyᴛʜᴏɴ 3</a>"
 __database__ = "<a href=https://cloud.mongodb.com/>Mᴏɴɢᴏ DB</a>"
-__developer__ = "<a href=https://t.me/Digital_Botz>Digital Botz</a>"
-__maindeveloper__ = "<a href=https://t.me/RknDeveloper>RknDeveloper</a>"
+__developer__ = "<a href=https://t.me/AskBotz>Ask Botz</a>"
+__maindeveloper__ = "<a href=https://t.me/Feveloper>Developer</a>"
 
 # main copyright herders (©️)
 # I have been working on this repo since 2025
