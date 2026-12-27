@@ -47,7 +47,7 @@ class Config(object):
     DB_URL = os.environ.get("DB_URL","mongodb+srv://Instabot:Instabotx@cluster0.xnxktdl.mongodb.net/?appName=Cluster0")
  
     # other configs
-    RKN_PIC = os.environ.get("RKN_PIC", "https://telegra.ph/file/b746aadfe59959eb76f59.jpg")
+    RKN_PIC = os.environ.get("RKN_PIC", "https://envs.sh/XB2mf0qF.bin")
     ADMIN = [int(admin) if id_pattern.search(admin) else admin for admin in os.environ.get('ADMIN', '7246154050').split()]
     LOG_CHANNEL = int(os.environ.get("LOG_CHANNEL", "-1003800286118"))
 
